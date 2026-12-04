@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMind — AI Email Responder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0f14;
+            --surface: #13161e;
+            --surface2: #1a1e2a;
+            --border: #252a38;
+            --accent: #6c63ff;
+            --accent2: #a78bfa;
+            --accent-glow: rgba(108, 99, 255, 0.25);
+            --green: #22d3a0;
+            --green-glow: rgba(34, 211, 160, 0.2);
+            --red: #f87171;
+            --red-glow: rgba(248, 113, 113, 0.2);
+            --text: #e8eaf0;
+            --text-muted: #6b7280;
+            --text-dim: #9ca3af;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px 20px;
+        }
+
+        .header { text-align: center; margin-bottom: 40px; }
+
+        .header .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 24px var(--accent-glow);
+        }
+
+        .header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+        .container { max-width: 960px; margin: 0 auto; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.4;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .card-subtitle { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder { color: var(--text-muted); }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        select option { background: var(--surface2); }
+
+        textarea { resize: vertical; line-height: 1.6; }
+
+        .field-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 5px; }
+        .field-hint a { color: var(--accent2); text-decoration: none; }
+        .field-hint a:hover { text-decoration: underline; }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px var(--accent-glow); }
+
+        .btn-success {
+            background: var(--green);
+            color: #0d1a13;
+            box-shadow: 0 4px 16px var(--green-glow);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--green-glow);
+            filter: brightness(1.08);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .btn-danger:hover { background: var(--red-glow); }
+
+        .btn-ghost {
+            background: var(--surface2);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+        button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+        .btn-loading::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pill.active {
+            background: var(--green-glow);
+            color: var(--green);
+            border: 1px solid rgba(34,211,160,0.3);
+        }
+
+        .status-pill.inactive {
+            background: rgba(107,114,128,0.1);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .pulse {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.5s infinite;
+        }
+
+        .dot-inactive { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .alert-success {
+            background: var(--green-glow);
+            color: var(--green);
+            border: 1px solid rgba(34,211,160,0.25);
+        }
+
+        .alert-error {
+            background: var(--red-glow);
+            color: var(--red);
+            border: 1px solid rgba(248,113,113,0.25);
+        }
+
+        .email-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .email-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .email-item:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow); }
+
+        .email-item.selected {
+            border-color: var(--accent);
+            background: rgba(108,99,255,0.07);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .email-from {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text);
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unread-badge { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+        .email-subject { font-size: 0.85rem; color: var(--accent2); font-weight: 500; margin-bottom: 4px; }
+
+        .email-preview {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
+        .empty-state p { font-size: 0.9rem; }
+
+        .spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+        .hidden { display: none !important; }
+
+        .responder-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .responder-info p { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+        .reply-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .feed-item { animation: slideIn 0.35s ease-out; }
+
+        @media (max-width: 640px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.5rem; }
+            .responder-row { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">✦</div>
+                <h1>MailMind</h1>
+            </div>
+            <p>AI-powered email responses, running on Mistral via Hugging Face</p>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">⚙️</div>
+                    <div>
+                        <div class="card-title">Gmail Configuration</div>
+                        <div class="card-subtitle">App Password required</div>
+                    </div>
+                </div>
+
+                <div id="configMessage"></div>
+
+                <div class="form-group">
+                    <label>Gmail Address</label>
+                    <input type="email" id="gmailEmail" placeholder="you@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>App Password</label>
+                    <input type="password" id="gmailPassword" placeholder="xxxx xxxx xxxx xxxx">
+                    <div class="field-hint">
+                        Generate one at <a href="https://myaccount.google.com/apppasswords" target="_blank">Google Account Settings →</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>HF Token <span style="color: var(--text-muted); font-weight:400">(optional if set in .env)</span></label>
+                    <input type="password" id="hfToken" placeholder="hf_...">
+                </div>
+
+                <button class="btn-primary" id="saveBtn" onclick="configure()">
+                    <span>Save & Connect</span>
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🤖</div>
+                    <div>
+                        <div class="card-title">Auto-Responder</div>
+                        <div class="card-subtitle">Replies every 60 seconds</div>
+                    </div>
+                </div>
+
+                <div class="responder-row">
+                    <div class="responder-info">
+                        <div id="statusPill" class="status-pill inactive">
+                            <span class="dot-inactive" id="statusDot"></span>
+                            <span id="statusText">Inactive</span>
+                        </div>
+                        <p id="accountLabel">No account connected</p>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button id="startBtn" class="btn-success" onclick="startAutoResponder()">▶ Start</button>
+                        <button id="stopBtn" class="btn-danger hidden" onclick="stopAutoResponder()">■ Stop</button>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div style="font-size:0.8rem; color: var(--text-muted); line-height:1.7;">
+                    When active, MailMind checks for new emails every minute and replies automatically using Mistral AI. Processed emails are marked as read.
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Feed -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">📡</div>
+                <div>
+                    <div class="card-title">Live Feed</div>
+                    <div class="card-subtitle">New emails appear here in real time</div>
+                </div>
+                <div id="feedStatus" class="status-pill inactive" style="margin-left:auto;">
+                    <span class="dot-inactive" id="feedDot"></span>
+                    <span id="feedStatusText">Disconnected</span>
+                </div>
+            </div>
+            <div id="liveFeedList">
+                <div class="empty-state">
+                    <div class="empty-icon">📡</div>
+                    <p>Waiting for new emails...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">📥</div>
+                <div>
+                    <div class="card-title">Unread Emails</div>
+                    <div class="card-subtitle">Click an email to compose a reply</div>
+                </div>
+                <button class="btn-ghost" onclick="refreshEmails()" id="refreshBtn" style="margin-left:auto;">↻ Refresh</button>
+            </div>
+
+            <div id="emailList">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>Hit Refresh to load your unread emails</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hidden" id="replyCard">
+            <div class="card-header">
+                <div class="card-icon">✍️</div>
+                <div>
+                    <div class="card-title">Compose Reply</div>
+                    <div class="card-subtitle" id="replyingTo">—</div>
+                </div>
+                <button class="btn-ghost" onclick="closeReply()" style="margin-left:auto;">✕ Close</button>
+            </div>
+
+            <div class="form-group">
+                <label>To</label>
+                <input type="email" id="replyTo" readonly>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="replySubject" readonly>
+            </div>
+            <div class="form-group">
+                <label>Original Email</label>
+                <textarea id="originalEmail" rows="4" readonly style="background: var(--bg); color: var(--text-muted);"></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-group">
+                <label>AI Reply</label>
+                <textarea id="replyBody" rows="7" placeholder="Click 'Generate Reply' or write your own..."></textarea>
+            </div>
+
+            <div class="reply-actions">
+                <button class="btn-primary" id="generateBtn" onclick="generateReply()">✦ Generate Reply</button>
+                <button class="btn-success" onclick="sendReply()">➤ Send Reply</button>
+                <button class="btn-ghost" onclick="closeReply()">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedEmail = null;
+
+        async function configure() {
+            const btn = document.getElementById('saveBtn');
+            const email = document.getElementById('gmailEmail').value.trim();
+            const password = document.getElementById('gmailPassword').value.trim();
+            const hfToken = document.getElementById('hfToken').value.trim();
+
+            if (!email || !password) {
+                showMessage('configMessage', 'error', 'Gmail address and App Password are required.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add('btn-loading');
+            btn.querySelector('span').textContent = 'Connecting...';
+
+            try {
+                const response = await fetch('/api/configure', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, hf_token: hfToken || undefined })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('configMessage', 'success', '✓ ' + data.message);
+                    checkStatus();
+                } else {
+                    showMessage('configMessage', 'error', '✕ ' + data.message);
+                }
+            } catch (error) {
+                showMessage('configMessage', 'error', 'Connection error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('btn-loading');
+                btn.querySelector('span').textContent = 'Save & Connect';
+            }
+        }
+
+        async function refreshEmails() {
+            const btn = document.getElementById('refreshBtn');
+            const list = document.getElementById('emailList');
+
+            btn.disabled = true;
+            list.innerHTML = `<div class="empty-state"><div class="spinner"></div><p>Loading emails...</p></div>`;
+
+            try {
+                const response = await fetch('/api/emails');
+                const data = await response.json();
+
+                if (data.success && data.emails.length > 0) {
+                    list.innerHTML = `<div class="email-list">${data.emails.map(e => `
+                        <div class="email-item" data-id="${e.id}" onclick="selectEmail(${JSON.stringify(e).replace(/"/g, '&quot;')})">
+                            <div class="email-from">
+                                <span class="unread-badge"></span>
+                                ${escHtml(e.from)}
+                            </div>
+                            <div class="email-subject">${escHtml(e.subject)}</div>
+                            <div class="email-preview">${escHtml(e.body.substring(0, 100))}</div>
+                        </div>
+                    `).join('')}</div>`;
+                } else if (data.success) {
+                    list.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>No unread emails — inbox is clear.</p></div>`;
+                } else {
+                    list.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>${data.message}</p></div>`;
+                }
+            } catch (error) {
+                list.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>Error: ${error.message}</p></div>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function selectEmail(emailData) {
+            selectedEmail = emailData;
+
+            document.getElementById('replyTo').value = emailData.from;
+            document.getElementById('replySubject').value = emailData.subject;
+            document.getElementById('originalEmail').value = emailData.body;
+            document.getElementById('replyBody').value = '';
+            document.getElementById('replyingTo').textContent = 'Replying to: ' + emailData.from;
+
+            document.querySelectorAll('.email-item').forEach(el => el.classList.remove('selected'));
+            const target = document.querySelector(`.email-item[data-id="${emailData.id}"]`);
+            if (target) target.classList.add('selected');
+
+            document.getElementById('replyCard').classList.remove('hidden');
+            document.getElementById('replyCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function generateReply() {
+            if (!selectedEmail) return;
+
+            const btn = document.getElementById('generateBtn');
+            const textarea = document.getElementById('replyBody');
+
+            btn.disabled = true;
+            btn.classList.add('btn-loading');
+            btn.textContent = '';
+            textarea.placeholder = 'Generating reply with Mistral...';
+
+            try {
+                const response = await fetch('/api/generate-reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ body: selectedEmail.body, subject: selectedEmail.subject })
+                });
+
+                const data = await response.json();
+                textarea.placeholder = '';
+
+                if (data.success) {
+                    textarea.value = data.reply;
+                } else {
+                    textarea.placeholder = 'Error: ' + data.message;
+                }
+            } catch (error) {
+                textarea.placeholder = 'Connection error: ' + error.message;
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('btn-loading');
+                btn.innerHTML = '✦ Generate Reply';
+            }
+        }
+
+        async function sendReply() {
+            const to = document.getElementById('replyTo').value;
+            const subject = document.getElementById('replySubject').value;
+            const body = document.getElementById('replyBody').value.trim();
+
+            if (!body) {
+                alert('Please write or generate a reply first.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/send-reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to, subject, body })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeReply();
+                    refreshEmails();
+                    showToast('✓ Email sent successfully');
+                } else {
+                    alert('Failed to send: ' + data.message);
+                }
+            } catch (error) {
+                alert('Connection error: ' + error.message);
+            }
+        }
+
+        function closeReply() {
+            document.getElementById('replyCard').classList.add('hidden');
+            selectedEmail = null;
+            document.querySelectorAll('.email-item').forEach(el => el.classList.remove('selected'));
+        }
+
+        async function startAutoResponder() {
+            const response = await fetch('/api/auto-responder/start', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) updateStatus(true);
+            else alert(data.message);
+        }
+
+        async function stopAutoResponder() {
+            const response = await fetch('/api/auto-responder/stop', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) updateStatus(false);
+        }
+
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                updateStatus(data.auto_responder_running);
+                if (data.gmail_user) {
+                    document.getElementById('accountLabel').textContent = data.gmail_user;
+                }
+            } catch (e) {}
+        }
+
+        function updateStatus(isRunning) {
+            const pill = document.getElementById('statusPill');
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+
+            if (isRunning) {
+                pill.className = 'status-pill active';
+                dot.className = 'pulse';
+                text.textContent = 'Active';
+                startBtn.classList.add('hidden');
+                stopBtn.classList.remove('hidden');
+            } else {
+                pill.className = 'status-pill inactive';
+                dot.className = 'dot-inactive';
+                text.textContent = 'Inactive';
+                startBtn.classList.remove('hidden');
+                stopBtn.classList.add('hidden');
+            }
+        }
+
+        function showMessage(containerId, type, msg) {
+            document.getElementById(containerId).innerHTML =
+                `<div class="alert alert-${type === 'success' ? 'success' : 'error'}">${msg}</div>`;
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.textContent = msg;
+            Object.assign(toast.style, {
+                position: 'fixed', bottom: '24px', right: '24px',
+                background: 'var(--green)', color: '#0d1a13',
+                padding: '10px 20px', borderRadius: '8px',
+                fontWeight: '600', fontSize: '0.85rem',
+                boxShadow: '0 4px 20px var(--green-glow)',
+                zIndex: 9999, transition: 'opacity 0.4s'
+            });
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 400); }, 3000);
+        }
+
+        function escHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- Live feed via SSE ---
+        function connectLiveFeed() {
+            const es = new EventSource('/api/stream');
+            const feedDot = document.getElementById('feedDot');
+            const feedStatusText = document.getElementById('feedStatusText');
+            const feedStatus = document.getElementById('feedStatus');
+
+            es.onopen = () => {
+                feedStatus.className = 'status-pill active';
+                feedDot.className = 'pulse';
+                feedStatusText.textContent = 'Connected';
+            };
+
+            es.onerror = () => {
+                feedStatus.className = 'status-pill inactive';
+                feedDot.className = 'dot-inactive';
+                feedStatusText.textContent = 'Reconnecting...';
+            };
+
+            es.onmessage = (event) => {
+                const emailData = JSON.parse(event.data);
+                addToLiveFeed(emailData);
+                showToast('📬 New email from ' + emailData.from);
+                refreshEmails();
+            };
+        }
+
+        function addToLiveFeed(e) {
+            const list = document.getElementById('liveFeedList');
+            if (list.querySelector('.empty-state')) {
+                list.innerHTML = '<div class="email-list" id="liveFeedItems"></div>';
+            }
+            const container = document.getElementById('liveFeedItems');
+
+            const item = document.createElement('div');
+            item.className = 'email-item feed-item';
+            item.onclick = () => selectEmail(e);
+            item.innerHTML = `
+                <div class="email-from"><span class="unread-badge"></span>${escHtml(e.from)}</div>
+                <div class="email-subject">${escHtml(e.subject)}</div>
+                <div class="email-preview">${escHtml(e.body.substring(0, 100))}</div>
+            `;
+            container.prepend(item);
+
+            while (container.children.length > 20) container.removeChild(container.lastChild);
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 5000);
+        connectLiveFeed();
+    </script>
+</body>
+</html>
